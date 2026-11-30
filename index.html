@@ -66,9 +66,9 @@ body{min-height:100vh;padding-bottom:30px}.wrap{max-width:760px;margin:0 auto;pa
       <div class="eyebrow">Today's cleaning</div>
       <h2 class="sectionTitle">Home Reset <span class="small" id="cleanDay"></span></h2><div class="natureline"></div>
       <div class="hint" id="cleanFocus"></div><div id="cleanItems" class="taskList" style="margin-top:12px"></div>
-      <details open style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
-      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Survival mode • on busy days</summary><p class="hint">A simpler set of tasks for difficult days. No catch-up required.</p><div class="taskList" id="survivalTasks"></div></details>
-      <div id="carpetTask" class="taskList"></div><details open style="margin-top:14px"><summary class="hint" style="cursor:pointer">Seasonal cleaning · <span id="seasonMonth"></span></summary><div id="seasonTasks" class="taskList"></div></details><details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Optional rotating extra</summary><p id="extraTask" class="hint"></p></details>
+      <div id="carpetTask" class="taskList"></div>
+      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
+      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Seasonal cleaning · <span id="seasonMonth"></span></summary><div id="seasonTasks" class="taskList"></div></details>
     </div>
 
     <div class="card" id="skincareTonight">
@@ -225,8 +225,6 @@ const CLEAN_SCHEDULE={
   6:{name:'Saturday',focus:'Sheets + Towels',items:[['Change sheets','Main beds'],['Wash towels','Bath + hand towels'],['Extras','Only if needed']]}
 };
 const CLEAN_BASE=[['Kitchen reset','Dishes/dishwasher + wipe counters'],['5-minute pickup','Toys, clothes, bottles, random stuff'],['Quick floor pass','High-traffic areas first'],['Laundry action','Start, switch, OR fold/put away'],['Make bed','Optional — skip hectic mornings']];
-const CLEAN_SURVIVAL=[['Get dishes contained','Sink or dishwasher is fine'],['Wipe kitchen counter','One clear surface helps'],['Pick up obvious floor clutter','Then stop']];
-const CLEAN_EXTRAS=['Microwave + appliance fronts','Baseboards in one room','Wipe cabinet fronts','Clean one shower / tub','Vacuum couch / chairs','Windows in one room'];
 const ESSENTIAL_DEFAULT=['Wash Tucker’s bottles','Reset dishwasher','Move laundry forward (if needed)','Prepare daycare essentials'];
 const TODAY_KEY=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let combined=(()=>{try{return JSON.parse(localStorage.getItem('focusCombined_v1'))||{}}catch{return {}}})();
@@ -250,7 +248,7 @@ function renderSkincareTasks(){
  else taskBox(pm,'Recovery night','No active treatment tonight',todayCheck('skin-v2-pm','recovery'));
  add(pm,'moist','','pm');
 }
-const SEASON=[['Range hood / vent and filter'],['Refrigerator deep clean'],['Microwave deep clean','Dishwasher filter'],['Bathroom exhaust fan covers','Windows'],['Baseboards and door frames'],['Light switches and switch plates']];
+const SEASON=[['Range hood / vent and filter','Wipe cabinet fronts'],['Refrigerator deep clean','Vacuum couch / chairs'],['Microwave deep clean','Dishwasher filter','Wipe appliance fronts'],['Bathroom exhaust fan covers','Windows'],['Baseboards and door frames'],['Light switches and switch plates','Deep clean shower / tub']];
 function renderSeason(){const d=new Date(),m=d.getMonth(),host=document.getElementById('seasonTasks'),carpet=document.getElementById('carpetTask');host.replaceChildren();carpet.replaceChildren();document.getElementById('seasonMonth').textContent=d.toLocaleString('en-US',{month:'long'});SEASON[m%6].forEach((t,i)=>taskBox(host,t,'Once this month',`${d.getFullYear()}-${m+1}|season|${i}`));if([1,3,5].includes(d.getDay()))taskBox(carpet,'Carpet refresh','Light refresh after bedtime; allow to dry fully',todayCheck('carpet',0));}
 function renderCombined(){
  renderSkincareTasks();renderSeason();
@@ -258,8 +256,7 @@ function renderCombined(){
  const date=TODAY_KEY();if(combined.ideas[date]==null)combined.ideas[date]=[...date].reduce((a,c)=>a+c.charCodeAt(0),0)%dailyIdeas.length;
  document.getElementById('todaySuggestion').textContent=dailyIdeas[combined.ideas[date]];
  const cd=CLEAN_SCHEDULE[new Date().getDay()];document.getElementById('cleanDay').textContent='· '+cd.name;document.getElementById('cleanFocus').textContent=cd.focus;
- for(const [id,arr,group] of [['cleanItems',cd.items,'focus'],['cleanBasics',CLEAN_BASE,'base'],['survivalTasks',new Date().getDay()===0?[]:CLEAN_SURVIVAL,'survival']]){let host=document.getElementById(id);host.replaceChildren();arr.forEach((x,i)=>taskBox(host,x[0],x[1],todayCheck(group,i)));if(!arr.length){let msg=document.createElement('div');msg.className='hint';msg.textContent='Nothing scheduled today.';host.appendChild(msg)}}
- const jan1=new Date(new Date().getFullYear(),0,1),week=Math.floor((new Date()-jan1)/(7*86400000));document.getElementById('extraTask').textContent=new Date().getDay()===0?'No Home Reset extras on Sunday.':CLEAN_EXTRAS[week%CLEAN_EXTRAS.length]+' (optional — 15 minutes max)';
+ for(const [id,arr,group] of [['cleanItems',cd.items,'focus'],['cleanBasics',CLEAN_BASE,'base']]){let host=document.getElementById(id);host.replaceChildren();arr.forEach((x,i)=>taskBox(host,x[0],x[1],todayCheck(group,i)));if(!arr.length){let msg=document.createElement('div');msg.className='hint';msg.textContent='Nothing scheduled today.';host.appendChild(msg)}}
 }
 document.getElementById('addEssential').onclick=()=>{let inp=document.getElementById('essentialInput'),v=inp.value.trim();if(!v)return;combined.essentials.push(v);inp.value='';saveCombined();renderCombined()};
 document.getElementById('essentialInput').onkeydown=e=>{if(e.key==='Enter')document.getElementById('addEssential').click()};

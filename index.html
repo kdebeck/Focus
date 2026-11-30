@@ -56,41 +56,27 @@ body{min-height:100vh;padding-bottom:30px}.wrap{max-width:760px;margin:0 auto;pa
       </div>
     </div>
     <div class="card">
-      <div class="eyebrow">Today's cleaning</div>
-      <h2 class="sectionTitle">Home Reset <span class="small" id="cleanDay"></span></h2><div class="natureline"></div>
-      <div class="hint" id="cleanFocus"></div><div id="cleanItems" class="taskList" style="margin-top:12px"></div>
-      <details open style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
-      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Survival mode • on busy days</summary><p class="hint">A simpler set of tasks for difficult days. No catch-up required.</p><div class="taskList" id="survivalTasks"></div></details>
-      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Optional rotating extra</summary><p id="extraTask" class="hint"></p></details>
-    </div>
-
-    <div class="card">
       <h2 class="sectionTitle">Priorities</h2><div class="natureline"></div>
       <div class="hint" style="margin-bottom:10px">Add general priorities here with no assigned day. Priorities pulled in from Days show a day abbreviation like Mon, Tue, or Wed. Check items off as you finish them; unfinished priorities carry into the next week as general priorities.</div>
       <div id="priorityList" class="priorityList"></div>
       <div class="addline"><input id="priorityInput" placeholder="Add a priority"><button id="addPriority">+</button></div>
     </div>
 
+    <div class="card">
+      <div class="eyebrow">Today's cleaning</div>
+      <h2 class="sectionTitle">Home Reset <span class="small" id="cleanDay"></span></h2><div class="natureline"></div>
+      <div class="hint" id="cleanFocus"></div><div id="cleanItems" class="taskList" style="margin-top:12px"></div>
+      <details open style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
+      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Survival mode • on busy days</summary><p class="hint">A simpler set of tasks for difficult days. No catch-up required.</p><div class="taskList" id="survivalTasks"></div></details>
+      <div id="carpetTask" class="taskList"></div><details open style="margin-top:14px"><summary class="hint" style="cursor:pointer">Seasonal cleaning · <span id="seasonMonth"></span></summary><div id="seasonTasks" class="taskList"></div></details><details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Optional rotating extra</summary><p id="extraTask" class="hint"></p></details>
+    </div>
+
     <div class="card" id="skincareTonight">
-      <div class="eyebrow">Skincare</div>
-      <h2 class="sectionTitle">Face Washing + Tonight’s Routine</h2>
-      <div class="natureline"></div>
-      <p class="hint" style="margin-top:0">Tap each empty square as you finish it.</p>
-      <div id="skincareDailyTasks" class="taskList"></div>
-      <div class="suggest" style="margin-top:14px">
-        <div class="suggestTop"><div><div class="eyebrow">Weekly rotation</div><div class="suggestText">Monday + Friday · Retinal<br>Wednesday + Sunday · Medicube Zero Pore Pads<br>Tuesday + Thursday + Saturday · Recovery night</div></div></div>
-        <p class="small" style="margin-bottom:0">On retinal nights, apply Naturium Retinaldehyde 0.05% to dry skin after washing and before moisturizer. On pad nights, use the Medicube pad after washing, then moisturize. Never use the pads and retinal on the same night.</p>
-      </div>
-      <details style="margin-top:14px">
-        <summary class="hint" style="cursor:pointer;font-weight:700">Gradual introduction plan</summary>
-        <div class="taskList" style="margin-top:10px">
-          <div class="row"><div style="flex:1"><div style="font-weight:650">Weeks 1–2</div><div class="small">Soap + moisturizer only. Micellar water on eyes as needed.</div></div></div>
-          <div class="row"><div style="flex:1"><div style="font-weight:650">Weeks 3–4</div><div class="small">Add Medicube pads on Wednesday first. Add Sunday only if your skin tolerates them.</div></div></div>
-          <div class="row"><div style="flex:1"><div style="font-weight:650">Weeks 5–6</div><div class="small">Add Naturium retinaldehyde on Monday, using it on dry skin. Keep pad nights separate.</div></div></div>
-          <div class="row"><div style="flex:1"><div style="font-weight:650">Week 7 onward</div><div class="small">Add the second retinal night on Friday only if Monday is going well.</div></div></div>
-        </div>
-        <p class="small">If your skin gets irritated, pause the active products and return to the simple cleanse + moisturizer routine until it settles.</p>
-      </details>
+      <div class="eyebrow">Skincare</div><h2 class="sectionTitle">Facial skincare</h2><div class="natureline"></div>
+      <div class="hint">Morning</div><div id="skinAM" class="taskList"></div>
+      <div class="hint" style="margin-top:14px">Evening</div><div id="skincareDailyTasks" class="taskList"></div>
+      <div class="suggest" style="margin-top:14px"><div class="eyebrow">Weekly rotation · eventual goal</div><div class="suggestText">Monday + Thursday · Retinoid<br>Tuesday + Sunday · Exfoliant<br>Wednesday + Friday + Saturday · Recovery</div></div>
+      <details style="margin-top:14px"><summary class="hint">Edit products and introduction stage</summary><div id="skinEdit" class="taskList"></div><p class="small">Stay in recovery until all irritation and swelling resolve. Introduce vitamin C, then retinoid once weekly, then twice if tolerated; add exfoliant once weekly, then twice only if tolerated. Pause actives if irritation returns.</p><select id="skinStage" class="textarea"><option value="0">Recovery only</option><option value="1">Vitamin C only</option><option value="2">Retinoid once weekly</option><option value="3">Retinoid twice weekly</option><option value="4">Add exfoliant once weekly</option><option value="5">Full rotation</option></select></details>
     </div>
 
   <div id="habits">
@@ -108,13 +94,7 @@ body{min-height:100vh;padding-bottom:30px}.wrap{max-width:760px;margin:0 auto;pa
   </div>
 
 
-  <div id="notes">
-    <div class="card notesCard">
-      <div class="eyebrow">Notes</div>
-      <h2 class="sectionTitle">Miscellaneous brain dump</h2>
-      <textarea id="notesArea" class="textarea" placeholder="Anything you don't want floating around in your head..."></textarea>
-    </div>
-  </div>
+
   </section>
 </div>
 
@@ -214,7 +194,7 @@ function wk(){
 function fmtWeek(){const s=weekStart(),e=addDays(s,6); const o={month:'short',day:'numeric'}; return `${s.toLocaleDateString(undefined,o)}–${e.toLocaleDateString(undefined,o)}`}
 function getDaily(dateKey){const w=wk(); if(!w.days[dateKey])w.days[dateKey]=[]; return w.days[dateKey]}
 function suggestionFor(dateKey){const w=wk(); if(w.suggestions[dateKey]==null){let hash=[...dateKey].reduce((a,c)=>a+c.charCodeAt(0),0);w.suggestions[dateKey]=hash%dailyIdeas.length;save()}return dailyIdeas[w.suggestions[dateKey]]}
-function renderAll(){document.getElementById('weekLabel').textContent=fmtWeek();renderHome();renderHabits();document.getElementById('notesArea').value=state.notes||''}
+function renderAll(){document.getElementById('weekLabel').textContent=fmtWeek();renderHome();renderHabits()}
 function renderHome(){const w=wk();
  const dateKey=TODAY_KEY_FOR_FOCUS();
  const focusIndex=[...dateKey].reduce((a,c)=>a+c.charCodeAt(0),0)%dailyFocusIdeas.length;
@@ -232,7 +212,7 @@ function esc(s=''){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'
 document.getElementById('prevWeek').onclick=()=>{weekOffset--;renderAll()};document.getElementById('nextWeek').onclick=()=>{weekOffset++;renderAll()};
 const pi=document.getElementById('priorityInput');document.getElementById('addPriority').onclick=()=>{if(pi.value.trim()){wk().priorities.push({text:pi.value.trim(),done:false});pi.value='';save();renderHome()}};pi.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addPriority').click()});
 const hi=document.getElementById('habitInput');document.getElementById('addHabit').onclick=()=>{if(hi.value.trim()){state.habits.push({id:'h'+Date.now(),name:hi.value.trim()});hi.value='';save();renderHabits()}};hi.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addHabit').click()});
-document.getElementById('notesArea').oninput=e=>{state.notes=e.target.value;save()};
+
 
 // Combined Focus + Home Reset. Existing Focus data keys remain unchanged.
 const CLEAN_SCHEDULE={
@@ -255,19 +235,25 @@ if(!combined.checks)combined.checks={};if(!combined.ideas)combined.ideas={};
 function saveCombined(){localStorage.setItem('focusCombined_v1',JSON.stringify(combined))}
 function todayCheck(section,index){return `${TODAY_KEY()}|${section}|${index}`}
 function taskBox(host,title,subtitle,key){const row=document.createElement('div');row.className='row';const cb=document.createElement('button');cb.className='check'+(combined.checks[key]?' done':'');cb.textContent=combined.checks[key]?'✓':'';cb.setAttribute('aria-label',`Mark ${title} complete`);cb.onclick=()=>{combined.checks[key]=!combined.checks[key];saveCombined();renderCombined()};let text=document.createElement('div');text.style.flex='1';let strong=document.createElement('div');strong.textContent=title;strong.style.fontWeight='650';text.appendChild(strong);if(subtitle){let note=document.createElement('div');note.className='small';note.textContent=subtitle;text.appendChild(note)}row.append(cb,text);host.appendChild(row);return row}
+const SKIN_DEFAULT={rinse:'Water rinse',vitc:'Vitamin C',moist:'Moisturizer',spf:'SPF / tinted SPF',remove:'Micellar water (eyes, as needed)',clean:'Cleanser',ret:'Retinoid',exf:'Exfoliant'};
+combined.skinProducts={...SKIN_DEFAULT,...combined.skinProducts};
+if(!Number.isInteger(combined.skinStage))combined.skinStage=0;
+const stageSelect=document.getElementById('skinStage');stageSelect.value=String(combined.skinStage);stageSelect.onchange=()=>{combined.skinStage=Number(stageSelect.value);saveCombined();renderCombined()};
+for(const [key,label] of Object.entries(SKIN_DEFAULT)){const r=document.createElement('div');r.className='row';const t=document.createElement('div');t.className='small';t.textContent=label;const input=document.createElement('input');input.value=combined.skinProducts[key];input.setAttribute('aria-label',label);input.onchange=()=>{combined.skinProducts[key]=input.value.trim()||label;saveCombined();renderCombined()};r.append(t,input);document.getElementById('skinEdit').appendChild(r)}
 function renderSkincareTasks(){
- const host=document.getElementById('skincareDailyTasks');if(!host)return;host.replaceChildren();
- const basics=[['Micellar water','Eyes only, to remove makeup'],['Herbal Face Food soap','Wash your face'],['Byoma Rich Cream','Moisturize every night']];
- basics.forEach((x,i)=>taskBox(host,x[0],x[1],todayCheck('skincare',i)));
- const dow=new Date().getDay();
- let treatment;
- if(dow===1||dow===5)treatment=['Naturium Retinaldehyde 0.05%','Retinal night — apply to dry skin after washing, before moisturizer. Skip if you are still in the gradual introduction phase.'];
- else if(dow===0||dow===3)treatment=['Medicube Zero Pore Pad','Pad night — use after washing, then moisturize. Skip if you are still in the gradual introduction phase.'];
- else treatment=['Recovery night','No active treatment scheduled tonight; cleanse and moisturize only.'];
- taskBox(host,treatment[0],treatment[1],todayCheck('skincare',3));
+ const am=document.getElementById('skinAM'),pm=document.getElementById('skincareDailyTasks');am.replaceChildren();pm.replaceChildren();const p=combined.skinProducts,stage=combined.skinStage,dow=new Date().getDay();
+ const add=(host,key,note,slot)=>taskBox(host,p[key],note,todayCheck('skin-v2-'+slot,key));
+ add(am,'rinse','','am');if(stage>=1)add(am,'vitc','','am');add(am,'moist','If needed','am');add(am,'spf','Apply generously; reapply as needed','am');
+ add(pm,'remove','If wearing eye makeup','pm');add(pm,'clean','','pm');
+ if((stage>=2&&dow===1)||(stage>=3&&dow===4))add(pm,'ret','Apply to dry skin before moisturizer','pm');
+ else if((stage>=4&&dow===0)||(stage>=5&&dow===2))add(pm,'exf','Use before moisturizer','pm');
+ else taskBox(pm,'Recovery night','No active treatment tonight',todayCheck('skin-v2-pm','recovery'));
+ add(pm,'moist','','pm');
 }
+const SEASON=[['Range hood / vent and filter'],['Refrigerator deep clean'],['Microwave deep clean','Dishwasher filter'],['Bathroom exhaust fan covers','Windows'],['Baseboards and door frames'],['Light switches and switch plates']];
+function renderSeason(){const d=new Date(),m=d.getMonth(),host=document.getElementById('seasonTasks'),carpet=document.getElementById('carpetTask');host.replaceChildren();carpet.replaceChildren();document.getElementById('seasonMonth').textContent=d.toLocaleString('en-US',{month:'long'});SEASON[m%6].forEach((t,i)=>taskBox(host,t,'Once this month',`${d.getFullYear()}-${m+1}|season|${i}`));if([1,3,5].includes(d.getDay()))taskBox(carpet,'Carpet refresh','Light refresh after bedtime; allow to dry fully',todayCheck('carpet',0));}
 function renderCombined(){
- renderSkincareTasks();
+ renderSkincareTasks();renderSeason();
  const essentials=document.getElementById('essentials');essentials.replaceChildren();combined.essentials.forEach((t,i)=>{let row=taskBox(essentials,t,'',todayCheck('essential',encodeURIComponent(t)));let del=document.createElement('button');del.className='trash';del.textContent='×';del.title='Remove daily essential';del.onclick=()=>{combined.essentials.splice(i,1);saveCombined();renderCombined()};row.appendChild(del)});
  const date=TODAY_KEY();if(combined.ideas[date]==null)combined.ideas[date]=[...date].reduce((a,c)=>a+c.charCodeAt(0),0)%dailyIdeas.length;
  document.getElementById('todaySuggestion').textContent=dailyIdeas[combined.ideas[date]];

@@ -67,16 +67,17 @@ body{min-height:100vh;padding-bottom:30px}.wrap{max-width:760px;margin:0 auto;pa
       <h2 class="sectionTitle">Home Reset <span class="small" id="cleanDay"></span></h2><div class="natureline"></div>
       <div class="hint" id="cleanFocus"></div><div id="cleanItems" class="taskList" style="margin-top:12px"></div>
       <div id="carpetTask" class="taskList"></div>
-      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
-      <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Seasonal cleaning · <span id="seasonMonth"></span></summary><div id="seasonTasks" class="taskList"></div></details>
+      <details id="basicFold" style="margin-top:14px"><summary class="hint" style="cursor:pointer">Everyday cleaning basics</summary><div class="taskList" id="cleanBasics" style="margin-top:9px"></div></details>
+      <details id="seasonFold" style="margin-top:14px"><summary class="hint" style="cursor:pointer">Seasonal cleaning · <span id="seasonMonth"></span></summary><div id="seasonTasks" class="taskList"></div></details>
+      <details style="margin-top:14px"><summary class="hint">Edit Home Reset</summary><div id="homeEditor"></div></details>
     </div>
 
     <div class="card" id="skincareTonight">
       <div class="eyebrow">Skincare</div><h2 class="sectionTitle">Facial skincare</h2><div class="natureline"></div>
-      <div class="hint">Morning</div><div id="skinAM" class="taskList"></div>
-      <div class="hint" style="margin-top:14px">Evening</div><div id="skincareDailyTasks" class="taskList"></div>
-      <div class="suggest" style="margin-top:14px"><div class="eyebrow">Weekly rotation · eventual goal</div><div class="suggestText">Monday + Thursday · Retinoid<br>Tuesday + Sunday · Exfoliant<br>Wednesday + Friday + Saturday · Recovery</div></div>
-      <details style="margin-top:14px"><summary class="hint">Edit products and introduction stage</summary><div id="skinEdit" class="taskList"></div><p class="small">Stay in recovery until all irritation and swelling resolve. Introduce vitamin C, then retinoid once weekly, then twice if tolerated; add exfoliant once weekly, then twice only if tolerated. Pause actives if irritation returns.</p><select id="skinStage" class="textarea"><option value="0">Recovery only</option><option value="1">Vitamin C only</option><option value="2">Retinoid once weekly</option><option value="3">Retinoid twice weekly</option><option value="4">Add exfoliant once weekly</option><option value="5">Full rotation</option></select></details>
+      <details id="amFold" open><summary class="hint">Morning</summary><div id="skinAM" class="taskList"></div></details>
+      <details id="pmFold" open style="margin-top:14px"><summary class="hint">Night</summary><div id="skincareDailyTasks" class="taskList"></div></details>
+      <div class="suggest" style="margin-top:14px"><div class="eyebrow">Weekly rotation · eventual goal</div><div class="suggestText"><span id="skinRotation"></span></div></div>
+      <details style="margin-top:14px"><summary class="hint">Edit routine and introduction stage</summary><div id="skinEdit" class="taskList"></div><p class="small">Stay in recovery until all irritation and swelling resolve. Introduce vitamin C, then retinoid once weekly, then twice if tolerated; add exfoliant once weekly, then twice only if tolerated. Pause actives if irritation returns.</p><select id="skinStage" class="textarea"><option value="0">Recovery only</option><option value="1">Vitamin C only</option><option value="2">Retinoid once weekly</option><option value="3">Retinoid twice weekly</option><option value="4">Add exfoliant once weekly</option><option value="5">Full rotation</option></select></details>
     </div>
 
   <div id="habits">
@@ -237,26 +238,42 @@ const SKIN_DEFAULT={rinse:'Water rinse',vitc:'Vitamin C',moist:'Moisturizer',spf
 combined.skinProducts={...SKIN_DEFAULT,...combined.skinProducts};
 if(!Number.isInteger(combined.skinStage))combined.skinStage=0;
 const stageSelect=document.getElementById('skinStage');stageSelect.value=String(combined.skinStage);stageSelect.onchange=()=>{combined.skinStage=Number(stageSelect.value);saveCombined();renderCombined()};
-for(const [key,label] of Object.entries(SKIN_DEFAULT)){const r=document.createElement('div');r.className='row';const t=document.createElement('div');t.className='small';t.textContent=label;const input=document.createElement('input');input.value=combined.skinProducts[key];input.setAttribute('aria-label',label);input.onchange=()=>{combined.skinProducts[key]=input.value.trim()||label;saveCombined();renderCombined()};r.append(t,input);document.getElementById('skinEdit').appendChild(r)}
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const skinDefaults={am:[['rinse','',0],['vitc','',1],['moist','If needed',0],['spf','Apply generously; reapply as needed',0]],pm:[['remove','If wearing eye makeup',0],['clean','',0],['@treatment','',0],['moist','',0]]};
+if(!combined.skinSteps)combined.skinSteps=Object.fromEntries(Object.entries(skinDefaults).map(([k,v])=>[k,v.map(([id,note,min])=>({id,title:combined.skinProducts[id]||id,note,min}))]));
+if(!combined.skinDays)combined.skinDays=['exf','ret','exf','recovery','ret','recovery','recovery'];
 function renderSkincareTasks(){
- const am=document.getElementById('skinAM'),pm=document.getElementById('skincareDailyTasks');am.replaceChildren();pm.replaceChildren();const p=combined.skinProducts,stage=combined.skinStage,dow=new Date().getDay();
- const add=(host,key,note,slot)=>taskBox(host,p[key],note,todayCheck('skin-v2-'+slot,key));
- add(am,'rinse','','am');if(stage>=1)add(am,'vitc','','am');add(am,'moist','If needed','am');add(am,'spf','Apply generously; reapply as needed','am');
- add(pm,'remove','If wearing eye makeup','pm');add(pm,'clean','','pm');
- if((stage>=2&&dow===1)||(stage>=3&&dow===4))add(pm,'ret','Apply to dry skin before moisturizer','pm');
- else if((stage>=4&&dow===0)||(stage>=5&&dow===2))add(pm,'exf','Use before moisturizer','pm');
- else taskBox(pm,'Recovery night','No active treatment tonight',todayCheck('skin-v2-pm','recovery'));
- add(pm,'moist','','pm');
+ const stage=combined.skinStage,dow=new Date().getDay(), plan=combined.skinDays;
+ const active=plan[dow], rank=plan.slice(0,dow+1).filter(x=>x===active).length;
+ const enabled=active==='ret'?(stage>= (rank===1?2:3)):active==='exf'?(stage>= (rank===1?4:5)):false;
+ for(const [slot,id] of [['am','skinAM'],['pm','skincareDailyTasks']]){const host=document.getElementById(id);host.replaceChildren();for(const x of combined.skinSteps[slot]){if(x.id==='@treatment'){const k=enabled?active:'recovery';taskBox(host,k==='recovery'?'Recovery night':combined.skinProducts[k],k==='recovery'?'No active treatment tonight':k==='ret'?'Apply to dry skin before moisturizer':'Use before moisturizer',todayCheck('skin-v2-pm',k));}else if(stage>=x.min)taskBox(host,x.title,x.note,todayCheck('skin-v2-'+slot,x.id));}}
+ document.getElementById('skinRotation').textContent=['ret','exf','recovery'].map(k=>days.filter((d,i)=>plan[i]===k).join(' + ')+' · '+(k==='recovery'?'Recovery':combined.skinProducts[k])).join(' | ');
 }
 const SEASON=[['Range hood / vent and filter','Wipe cabinet fronts'],['Refrigerator deep clean','Vacuum couch / chairs'],['Microwave deep clean','Dishwasher filter','Wipe appliance fronts'],['Bathroom exhaust fan covers','Windows'],['Baseboards and door frames'],['Light switches and switch plates','Deep clean shower / tub']];
-function renderSeason(){const d=new Date(),m=d.getMonth(),host=document.getElementById('seasonTasks'),carpet=document.getElementById('carpetTask');host.replaceChildren();carpet.replaceChildren();document.getElementById('seasonMonth').textContent=d.toLocaleString('en-US',{month:'long'});SEASON[m%6].forEach((t,i)=>taskBox(host,t,'Once this month',`${d.getFullYear()}-${m+1}|season|${i}`));if([1,3,5].includes(d.getDay()))taskBox(carpet,'Carpet refresh','Light refresh after bedtime; allow to dry fully',todayCheck('carpet',0));}
+if(!combined.homePlan){combined.homePlan={daily:Object.fromEntries(Object.entries(CLEAN_SCHEDULE).map(([k,v])=>[k,{focus:v.focus,items:v.items.map((x,i)=>({id:String(i),title:x[0],note:x[1]}))}])),base:CLEAN_BASE.map((x,i)=>({id:String(i),title:x[0],note:x[1]})),season:SEASON.map(a=>a.map((title,i)=>({id:String(i),title,note:'Once this month'}))),carpet:{title:'Carpet refresh',note:'Light refresh after bedtime; allow to dry fully',days:[1,3,5]}};}
+const hp=combined.homePlan;
+function renderSeason(){const d=new Date(),m=d.getMonth(),host=document.getElementById('seasonTasks'),carpet=document.getElementById('carpetTask');host.replaceChildren();carpet.replaceChildren();document.getElementById('seasonMonth').textContent=d.toLocaleString('en-US',{month:'long'});hp.season[m%6].forEach(x=>taskBox(host,x.title,x.note,`${d.getFullYear()}-${m+1}|season|${x.id}`));if(hp.carpet.title&&hp.carpet.days.includes(d.getDay()))taskBox(carpet,hp.carpet.title,hp.carpet.note,todayCheck('carpet',0));}
+function el(tag,parent,txt){const e=document.createElement(tag);if(txt)e.textContent=txt;parent.appendChild(e);return e}
+function field(parent,label,value,change){const l=el('label',parent,label);l.style.display='block';const i=el('input',l);i.value=value;i.style.width='100%';i.onchange=()=>{change(i.value);saveCombined();renderCombined()};return i}
+function btn(parent,label,fn){const b=el('button',parent,label);b.type='button';b.onclick=fn;return b}
+function fold(parent,label){const d=el('details',parent);el('summary',d,label);return d}
+function editList(host,arr,skin=false){const list=el('div',host);function draw(){list.replaceChildren();arr.forEach((x,i)=>{const r=el('div',list);r.style.margin='12px 0';if(x.id==='@treatment'){el('div',r,'Scheduled treatment / recovery')}else{field(r,'Task / step',x.title,v=>x.title=v);field(r,'Note',x.note,v=>x.note=v);if(skin){const sel=el('select',r);for(let j=0;j<=5;j++){const o=el('option',sel,j===0?'All stages':'From stage '+j);o.value=j}sel.value=x.min;sel.onchange=()=>{x.min=+sel.value;saveCombined();renderCombined()}}}btn(r,'Remove',()=>{arr.splice(i,1);saveCombined();draw();renderCombined()});if(i>0)btn(r,'Move up',()=>{[arr[i-1],arr[i]]=[arr[i],arr[i-1]];saveCombined();draw();renderCombined()});});}draw();btn(host,'Add task / step',()=>{arr.push({id:'custom-'+Date.now(),title:'New task',note:'',min:0});saveCombined();draw();renderCombined()});}
+const he=document.getElementById('homeEditor');for(let i=0;i<7;i++){const f=fold(he,days[i]);field(f,'Focus',hp.daily[i].focus,v=>hp.daily[i].focus=v);editList(f,hp.daily[i].items)}editList(fold(he,'Everyday basics'),hp.base);for(let i=0;i<6;i++)editList(fold(he,`${new Date(2026,i,1).toLocaleString('en-US',{month:'long'})} / ${new Date(2026,i+6,1).toLocaleString('en-US',{month:'long'})}`),hp.season[i]);const cf=fold(he,'Carpet refresh');field(cf,'Task (blank to disable)',hp.carpet.title,v=>hp.carpet.title=v);field(cf,'Note',hp.carpet.note,v=>hp.carpet.note=v);days.forEach((d,i)=>{const l=el('label',cf);l.style.display='block';const c=el('input',l);c.type='checkbox';c.checked=hp.carpet.days.includes(i);l.append(d);c.onchange=()=>{hp.carpet.days=hp.carpet.days.filter(x=>x!==i);if(c.checked)hp.carpet.days.push(i);saveCombined();renderCombined()}});
+const se=document.getElementById('skinEdit');editList(fold(se,'Morning steps'),combined.skinSteps.am,true);editList(fold(se,'Night steps'),combined.skinSteps.pm,true);btn(se,'Restore scheduled treatment step',()=>{if(!combined.skinSteps.pm.some(x=>x.id==='@treatment')){combined.skinSteps.pm.splice(Math.max(0,combined.skinSteps.pm.length-1),0,{id:'@treatment',title:'',note:'',min:0});saveCombined();location.reload()}});for(const k of ['ret','exf'])field(se,k==='ret'?'Retinoid':'Exfoliant',combined.skinProducts[k],v=>combined.skinProducts[k]=v);const rot=fold(se,'Treatment days');days.forEach((d,i)=>{const l=el('label',rot,d+' ');l.style.display='block';const sel=el('select',l);for(const [v,t] of [['recovery','Recovery'],['ret','Retinoid'],['exf','Exfoliant']]){const o=el('option',sel,t);o.value=v}sel.value=combined.skinDays[i];sel.onchange=()=>{combined.skinDays[i]=sel.value;saveCombined();renderCombined()}});function resetSkinFoldsForDay(){const date=TODAY_KEY();if(combined.skinFoldDate===date)return false;combined.skinFoldDate=date;for(const id of ['amFold','pmFold']){combined[id]=true;document.getElementById(id).open=true;}saveCombined();return true;}
+resetSkinFoldsForDay();
+for(const id of ['amFold','pmFold']){const d=document.getElementById(id);d.open=combined[id]!==false;d.ontoggle=()=>{if(resetSkinFoldsForDay())return;combined[id]=d.open;saveCombined()};}
+function refreshSkinFolds(){if(resetSkinFoldsForDay())renderCombined();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSkinFolds()});
+window.addEventListener('pageshow',refreshSkinFolds);
+window.addEventListener('focus',refreshSkinFolds);
+setInterval(refreshSkinFolds,1000);
 function renderCombined(){
  renderSkincareTasks();renderSeason();
  const essentials=document.getElementById('essentials');essentials.replaceChildren();combined.essentials.forEach((t,i)=>{let row=taskBox(essentials,t,'',todayCheck('essential',encodeURIComponent(t)));let del=document.createElement('button');del.className='trash';del.textContent='×';del.title='Remove daily essential';del.onclick=()=>{combined.essentials.splice(i,1);saveCombined();renderCombined()};row.appendChild(del)});
  const date=TODAY_KEY();if(combined.ideas[date]==null)combined.ideas[date]=[...date].reduce((a,c)=>a+c.charCodeAt(0),0)%dailyIdeas.length;
  document.getElementById('todaySuggestion').textContent=dailyIdeas[combined.ideas[date]];
- const cd=CLEAN_SCHEDULE[new Date().getDay()];document.getElementById('cleanDay').textContent='· '+cd.name;document.getElementById('cleanFocus').textContent=cd.focus;
- for(const [id,arr,group] of [['cleanItems',cd.items,'focus'],['cleanBasics',CLEAN_BASE,'base']]){let host=document.getElementById(id);host.replaceChildren();arr.forEach((x,i)=>taskBox(host,x[0],x[1],todayCheck(group,i)));if(!arr.length){let msg=document.createElement('div');msg.className='hint';msg.textContent='Nothing scheduled today.';host.appendChild(msg)}}
+ const cd=hp.daily[new Date().getDay()];document.getElementById('cleanDay').textContent='· '+days[new Date().getDay()];document.getElementById('cleanFocus').textContent=cd.focus;
+ for(const [id,arr,group] of [['cleanItems',cd.items,'focus'],['cleanBasics',hp.base,'base']]){let host=document.getElementById(id);host.replaceChildren();arr.forEach((x,i)=>taskBox(host,x.title,x.note,todayCheck(group,x.id)));if(!arr.length){let msg=document.createElement('div');msg.className='hint';msg.textContent='Nothing scheduled today.';host.appendChild(msg)}}
 }
 document.getElementById('addEssential').onclick=()=>{let inp=document.getElementById('essentialInput'),v=inp.value.trim();if(!v)return;combined.essentials.push(v);inp.value='';saveCombined();renderCombined()};
 document.getElementById('essentialInput').onkeydown=e=>{if(e.key==='Enter')document.getElementById('addEssential').click()};
